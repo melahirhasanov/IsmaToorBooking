@@ -1,10 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Domain.Enums
+﻿namespace Domain.Enums
 {
-    internal class BookingStatus
+    public enum BookingStatus
     {
+        Active = 1,
+        Cancelled = 2
     }
 }

@@ -1,10 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Domain.Models
+﻿namespace Domain.Models
 {
-    internal class Tour
+    public class Tour : BaseEntity
     {
-    }
+        public string Name { get; set; } = string.Empty;
+        public string Destination { get; set; } = string.Empty;
+        public DateTime StartDate { get; set; }
+        public decimal Price { get; set; }
+        public int Capacity { get; set; }
+
+public ICollection<Booking> Bookings { get; set; } = new List<Booking>();
+     }
 }
