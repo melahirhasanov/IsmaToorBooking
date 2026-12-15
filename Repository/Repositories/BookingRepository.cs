@@ -22,7 +22,7 @@ namespace Repository.Repositories
 
         public int GetActiveSeatCount(int tourId, int? excludeBookingId = null)
         {
-            return _dbSet.Where(b=>b.TourId-=tourId&&b.Status==BookingStatus.Active&&b.Id!=excludeBookingId).Sum(b=>b.SeatCount);
+            return _dbSet.Where(b=>b.TourId == tourId&&b.Status==BookingStatus.Active&&b.Id!=excludeBookingId).Sum(b=>b.SeatCount);
         }
     }
 }

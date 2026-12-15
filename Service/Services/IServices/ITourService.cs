@@ -5,7 +5,7 @@ using System.Text;
 
 namespace Service.Services.IServices
 {
-    public  interface IToureService
+    public  interface ITourService
     {
         void Create(Tour tour);
         List<Tour> GetAll();
