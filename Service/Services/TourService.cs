@@ -1,0 +1,77 @@
+﻿using Domain.Models;
+using Repository.Repositories.IRepositories;
+using Service.Helpers.Exceptions;
+using Service.Services.IServices;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Service.Services
+{
+    public class TourService : IToureService
+    {
+        private readonly IUnitOfWork _unit;
+        public TourService(IUnitOfWork unit)
+        {
+            _unit = unit;
+        }
+
+        public void Create(Tour tour)
+        {
+            Vaidate(tour);
+            _unit.TourRepository.Create(tour);
+            _unit.SaveChanges();
+
+        }
+        public List<Tour> GetAll()
+        {
+            return _unit.TourRepository.GetAll();
+        }
+
+        public Tour GetById(int id)
+        {
+            var tour = _unit.TourRepository.GetById(id);
+            if (tour is null)
+                throw new NotFoundExcepion($"{id} ID-li tur tapılmadı");
+            return tour;
+        }
+        public void Update(int Id, Tour tour) {
+            var existing = GetById(Id);
+            Validate(tour);
+            int booked=_unit.BookingRepository.GetActiveSeatCount(id)
+                if(tour.Capacity > booked)
+            {
+                throw new ValidationException($"Tutum {booked}-dən az ola bilməz, artıq {booked} yer tutulub");
+            }
+               existing.Name = tour.Name.Trim();
+            existing.Destination = tour.Destination.Trim();
+            existing.StartDate = tour.StartDate;
+            existing.Price = tour.Price;
+            existing.Capacity = tour.Capacity;
+            _unit.SaveChanges();
+
+
+        }
+        public void Delete(int Id) {
+            var tour = GetById(Id);
+            if (_unit.BookingRepository.AnyByTour(Id){
+                throw new TourHasBookingsException("Bu turun rezervasiyaları var, silmək olmaz");
+
+            }
+            _unit.TourRepository.Delete(tour);
+            _unit.SaveChanges();
+                 private static void Validate(Tour tour)
+        {
+            if (string.IsNullOrWhiteSpace(tour.Name))
+                throw new ValidationException("Turun adı boş ola bilməz");
+            if (string.IsNullOrWhiteSpace(tour.Destination))
+                throw new ValidationException("İstiqamət boş ola bilməz");
+            if (tour.Price <= 0)
+                throw new ValidationException("Qiymət müsbət olmalıdır");
+            if (tour.Capacity <= 0)
+                throw new ValidationException("Tutum müsbət olmalıdır");
+
+        }
+
+    }
+}

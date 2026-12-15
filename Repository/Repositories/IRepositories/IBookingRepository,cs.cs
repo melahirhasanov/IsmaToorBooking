@@ -7,6 +7,8 @@ namespace Repository.Repositories.IRepositories
 {
     public interface IBookingRepository:IBaseRepository<Booking>
     {
+        int GetActiveSeatCount(int tourId, int? excludeBookingId = null);
+        bool AnyByTour(int tourId);
 
     }
 }
