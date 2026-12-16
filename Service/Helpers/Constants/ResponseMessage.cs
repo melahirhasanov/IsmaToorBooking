@@ -24,5 +24,10 @@
         public const string KeepOldValueHint = "Dəyişmək istəmədiyiniz sahəni boş buraxın, köhnə dəyər qalacaq.";
         public const string ConfirmDelete = "Silmək istədiyinizə əminsiniz?";
         public const string DeleteCancelled = "Silinmə ləğv edildi.";
+        // Rezervasiya
+        public const string BookingCreated = "Rezervasiya uğurla yaradıldı.";
+        public const string BookingListEmpty = "Rezervasiya siyahısı boşdur.";
+        public const string BookingUpdated = "Rezervasiya uğurla yeniləndi.";
+        public const string BookingDeleted = "Rezervasiya uğurla silindi.";
     }
 }

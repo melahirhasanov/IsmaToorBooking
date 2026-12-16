@@ -10,38 +10,73 @@ Console.OutputEncoding = Encoding.UTF8;
 Console.InputEncoding = Encoding.UTF8;
 using IUnitOfWork unit = new UnitOfWork(new AppDbContext());
 var tourController = new TourController(unit);
-while (true)                              
+var bookingController = new BookingController(unit);
+
+while (true)
 {
-    ConsoleColorHelper.Yellow("\n========== TUR MENYUSU ==========");
-    Console.WriteLine("1 - Tur yarat");
-    Console.WriteLine("2 - Bütün turları göstər");
-    Console.WriteLine("3 - Turu Id ilə göstər");
-    Console.WriteLine("4- Turda dəyişiklik edin");
-    Console.WriteLine("5- Turu silin");
+    ConsoleColorHelper.Yellow("\n========== ƏSAS MENYU ==========");
+    Console.WriteLine("1 - Turlar");
+    Console.WriteLine("2 - Rezervasiyalar");
     Console.WriteLine("0 - Çıxış");
     ConsoleColorHelper.Magenta("Seçim edin:");
 
     switch (ConsoleInput.ReadLineOrExit())
     {
-        case "1":
-            tourController.Create();
-            break;
-        case "2":
-            tourController.GetAll();
-            break;
-        case "3":
-            tourController.GetById();
-            break;
-        case "4":
-            tourController.Update();
-            break;
-        case "5":
-            tourController.Delete();
-            break;
-        case "0":
-            return;                       // proqram bitir
-        default:
-            ConsoleColorHelper.Red(ResponseMessage.InvalidOption);
-            break;
+        case "1": TourMenu(); break;
+        case "2": BookingMenu(); break;
+        case "0": return;                 // proqram bitir
+        default: ConsoleColorHelper.Red(ResponseMessage.InvalidOption); break;
+    }
+}
+
+void TourMenu()
+{
+    while (true)
+    {
+        ConsoleColorHelper.Yellow("\n========== TUR MENYUSU ==========");
+        Console.WriteLine("1 - Tur yarat");
+        Console.WriteLine("2 - Bütün turları göstər");
+        Console.WriteLine("3 - Turu Id ilə göstər");
+        Console.WriteLine("4 - Turu yenilə");
+        Console.WriteLine("5 - Turu sil");
+        Console.WriteLine("0 - Geri");
+        ConsoleColorHelper.Magenta("Seçim edin:");
+
+        switch (ConsoleInput.ReadLineOrExit())
+        {
+            case "1": tourController.Create(); break;
+            case "2": tourController.GetAll(); break;
+            case "3": tourController.GetById(); break;
+            case "4": tourController.Update(); break;
+            case "5": tourController.Delete(); break;
+            case "0": return;             // əsas menyuya qayıdır
+            default: ConsoleColorHelper.Red(ResponseMessage.InvalidOption); break;
+        }
+    }
+}
+
+void BookingMenu()
+{
+    while (true)
+    {
+        ConsoleColorHelper.Yellow("\n========== REZERVASİYA MENYUSU ==========");
+        Console.WriteLine("1 - Rezervasiya yarat");
+        Console.WriteLine("2 - Bütün rezervasiyaları göstər");
+        Console.WriteLine("3 - Rezervasiyanı Id ilə göstər");
+        Console.WriteLine("4 - Rezervasiyanı yenilə");
+        Console.WriteLine("5 - Rezervasiyanı sil");
+        Console.WriteLine("0 - Geri");
+        ConsoleColorHelper.Magenta("Seçim edin:");
+
+        switch (ConsoleInput.ReadLineOrExit())
+        {
+            case "1": bookingController.Create(); break;
+            case "2": bookingController.GetAll(); break;
+            case "3": bookingController.GetById(); break;
+            case "4": bookingController.Update(); break;
+            case "5": bookingController.Delete(); break;
+            case "0": return;
+            default: ConsoleColorHelper.Red(ResponseMessage.InvalidOption); break;
+        }
     }
 }
