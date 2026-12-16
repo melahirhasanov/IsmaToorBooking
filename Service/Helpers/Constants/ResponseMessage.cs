@@ -1,0 +1,22 @@
+﻿namespace Service.Helpers.Constants
+{
+    public static class ResponseMessage
+    {
+        // Ümumi
+        public const string InvalidFormat = "Yanlış format! Zəhmət olmasa düzgün rəqəm daxil edin.";
+        public const string InvalidOption = "Yanlış seçim! Menyudakı rəqəmlərdən birini daxil edin.";
+        public const string NumberTooLarge = "Daxil edilən rəqəm çox böyükdür.";
+        public const string FieldCannotBeEmpty = "Bu sahə boş ola bilməz.";
+        public const string InvalidPriceFormat = "Yanlış format! Qiyməti 12, 12.5 və ya 12,50 şəklində daxil edin.";
+        public const string PriceMustBePositive = "Qiymət 0-dan böyük olmalıdır.";
+        public const string InvalidDateFormat = "Yanlış tarix! Tarixi gün.ay.il şəklində daxil edin, məsələn 25.12.2026.";
+        public const string CancelHint = "(ləğv etmək üçün \"q\" yazın)";
+        public const string OperationCancelled = "Əməliyyat ləğv edildi.";
+        public const string TooManyAttempts = "{0} dəfə səhv giriş edildi. Əməliyyat dayandırıldı.";
+        public const string ConfirmInvalid = "Zəhmət olmasa \"b\" (bəli) və ya \"x\" (xeyr) daxil edin.";
+
+        // Tur
+        public const string TourCreated = "Tur uğurla yaradıldı.";
+        public const string TourListEmpty = "Tur siyahısı boşdur.";
+    }
+}

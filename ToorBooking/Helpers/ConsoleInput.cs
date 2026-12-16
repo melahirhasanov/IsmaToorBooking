@@ -1,0 +1,131 @@
+﻿using System.Globalization;
+using System.Text.RegularExpressions;
+using Service.Helpers.Constants;
+using Service.Helpers.Exceptions;
+
+namespace ToorBooking.Helpers
+{
+    internal static class ConsoleInput
+    {
+        private const int MaxAttempts = 5;
+        private const string CancelCommand = "q";
+        private const string DateFormat = "dd.MM.yyyy";
+
+        private static readonly Regex PricePattern = new(@"^[0-9]+([.,][0-9]{1,2})?$");
+        
+        public static string ReadLineOrExit()
+        {
+            string? input = Console.ReadLine();
+            if (input is null)
+            {
+                ConsoleColorHelper.Cyan("Proqramdan çıxılır...");
+                Environment.Exit(0);
+            }
+
+            return input.Trim();
+        }
+
+        public static bool TryParseInt(string input, out int value) =>
+            int.TryParse(input, NumberStyles.None, CultureInfo.InvariantCulture, out value);
+
+        public static int ReadInt(string prompt, Action<int>? validate = null, int? defaultValue = null) =>
+            Ask(prompt, defaultValue?.ToString(CultureInfo.InvariantCulture), input =>
+            {
+                int value = ParseInt(input);
+                validate?.Invoke(value);
+                return value;
+            });
+
+        public static decimal ReadPrice(string prompt, decimal? defaultValue = null) =>
+            Ask(prompt, defaultValue?.ToString(CultureInfo.InvariantCulture), ParsePrice);
+
+        public static string ReadText(string prompt, string? defaultValue = null) =>
+            Ask(prompt, defaultValue, ParseText);
+
+        public static DateTime ReadDate(string prompt, DateTime? defaultValue = null) =>
+            Ask(prompt, defaultValue?.ToString(DateFormat, CultureInfo.InvariantCulture), ParseDate);
+
+        public static bool Confirm(string question)
+        {
+            for (int attempt = 1; attempt <= MaxAttempts; attempt++)
+            {
+                ConsoleColorHelper.Yellow($"{question} (b - bəli / x - xeyr):");
+                string input = ReadLineOrExit().ToLowerInvariant();
+
+                if (input is "b" or "bəli" or "beli") return true;
+                if (input is "x" or "xeyr" or CancelCommand) return false;
+
+                ConsoleColorHelper.Red($"{ResponseMessage.ConfirmInvalid} (cəhd {attempt}/{MaxAttempts})");
+            }
+
+            throw new InputCancelledException(string.Format(ResponseMessage.TooManyAttempts, MaxAttempts));
+        }
+
+        private static T Ask<T>(string prompt, string? defaultInput, Func<string, T> parse)
+        {
+            for (int attempt = 1; attempt <= MaxAttempts; attempt++)
+            {
+                ConsoleColorHelper.Blue($"{prompt} {ResponseMessage.CancelHint}");
+                string input = ReadLineOrExit();
+
+                if (input.Equals(CancelCommand, StringComparison.OrdinalIgnoreCase))
+                    throw new InputCancelledException(ResponseMessage.OperationCancelled);
+
+                if (input.Length == 0 && defaultInput is not null)
+                    input = defaultInput;
+
+                try
+                {
+                    return parse(input);
+                }
+                catch (Exception ex) when (ex is ValidationException or NotFoundException)
+                {
+                    ConsoleColorHelper.Red($"{ex.Message} (cəhd {attempt}/{MaxAttempts})");
+                }
+            }
+
+            throw new InputCancelledException(string.Format(ResponseMessage.TooManyAttempts, MaxAttempts));
+        }
+
+        private static string ParseText(string input)
+        {
+            if (string.IsNullOrWhiteSpace(input))
+                throw new ValidationException(ResponseMessage.FieldCannotBeEmpty);
+
+            return input;
+        }
+
+        private static DateTime ParseDate(string input)
+        {
+            if (!DateTime.TryParseExact(input, DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime value))
+                throw new ValidationException(ResponseMessage.InvalidDateFormat);
+
+            return value;
+        }
+
+        private static int ParseInt(string input)
+        {
+            if (input.Length == 0 || !input.All(char.IsAsciiDigit))
+                throw new ValidationException(ResponseMessage.InvalidFormat);
+
+            if (!TryParseInt(input, out int value))
+                throw new ValidationException(ResponseMessage.NumberTooLarge);
+
+            return value;
+        }
+
+        private static decimal ParsePrice(string input)
+        {
+            if (!PricePattern.IsMatch(input))
+                throw new ValidationException(ResponseMessage.InvalidPriceFormat);
+
+            if (!decimal.TryParse(input.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal value))
+                throw new ValidationException(ResponseMessage.NumberTooLarge);
+
+            if (value <= 0)
+                throw new ValidationException(ResponseMessage.PriceMustBePositive);
+
+            return value;
+        }
+    }
+}
