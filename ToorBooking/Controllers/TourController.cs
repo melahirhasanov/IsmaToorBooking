@@ -57,8 +57,43 @@ namespace ToorBooking.Controllers
             int id = ConsoleInput.ReadInt("Turun Id-sini daxil edin:");
             Show(_tourService.GetById(id));
         });
+        public void Update() => Execute(() =>
+        {
+            int id = ConsoleInput.ReadInt("Yenilənəcək Turun Id-sini daxil edin:");
+            var tour = _tourService.GetById(id);
+            string name = ConsoleInput.ReadText($"Yeni ad ({tour.Name}):", tour.Name);
+            string destination = ConsoleInput.ReadText($"Yeni istiqamət ({tour.Destination}):", tour.Destination);
+            DateTime startDate = ConsoleInput.ReadDate($"Yeni tarix ({tour.StartDate:dd.MM.yyyy}):", tour.StartDate);
+            decimal price = ConsoleInput.ReadPrice($"Yeni qiymət ({tour.Price:0.00}):", tour.Price);
+            int capacity = ConsoleInput.ReadInt($"Yeni tutum ({tour.Capacity}):", defaultValue: tour.Capacity);
+            _tourService.Update(id, new Tour
+            {
+                Name = name,
+                Destination = destination,
+                StartDate = startDate,
+                Price = price,
+                Capacity = capacity
+            });
+            ConsoleColorHelper.Green(ResponseMessage.TourUpdated);
+        });
 
-        private static void Show(Tour tour)
+    
+    public void Delete() => Execute(() =>
+    {
+        int id = ConsoleInput.ReadInt("Silinəcək turun Id-sini daxil edin:");
+        Show(_tourService.GetById(id));                          // nəyi sildiyini görsün
+
+        if (!ConsoleInput.Confirm(ResponseMessage.ConfirmDelete))  // x dedi
+        {
+            ConsoleColorHelper.Yellow(ResponseMessage.DeleteCancelled);
+            return;
+        }
+
+        _tourService.Delete(id);
+        ConsoleColorHelper.Green(ResponseMessage.TourDeleted);
+    });
+
+    private static void Show(Tour tour)
         {
             ConsoleColorHelper.Green(
                 $"{tour.Id}. {tour.Name} | {tour.Destination} | {tour.StartDate:dd.MM.yyyy} | {tour.Price:0.00} AZN | Tutum: {tour.Capacity}");

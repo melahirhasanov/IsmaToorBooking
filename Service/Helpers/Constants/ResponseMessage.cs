@@ -18,5 +18,11 @@
         // Tur
         public const string TourCreated = "Tur uğurla yaradıldı.";
         public const string TourListEmpty = "Tur siyahısı boşdur.";
+        public const string TourUpdated = "Tur uğurla yeniləndi.";
+        public const string TourDeleted = "Tur uğurla silindi.";
+
+        public const string KeepOldValueHint = "Dəyişmək istəmədiyiniz sahəni boş buraxın, köhnə dəyər qalacaq.";
+        public const string ConfirmDelete = "Silmək istədiyinizə əminsiniz?";
+        public const string DeleteCancelled = "Silinmə ləğv edildi.";
     }
 }

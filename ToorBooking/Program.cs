@@ -16,6 +16,8 @@ while (true)
     Console.WriteLine("1 - Tur yarat");
     Console.WriteLine("2 - Bütün turları göstər");
     Console.WriteLine("3 - Turu Id ilə göstər");
+    Console.WriteLine("4- Turda dəyişiklik edin");
+    Console.WriteLine("5- Turu silin");
     Console.WriteLine("0 - Çıxış");
     ConsoleColorHelper.Magenta("Seçim edin:");
 
@@ -29,6 +31,12 @@ while (true)
             break;
         case "3":
             tourController.GetById();
+            break;
+        case "4":
+            tourController.Update();
+            break;
+        case "5":
+            tourController.Delete();
             break;
         case "0":
             return;                       // proqram bitir
