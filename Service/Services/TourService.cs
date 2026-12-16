@@ -77,6 +77,10 @@ namespace Service.Services
                 throw new ValidationException("Qiymət müsbət olmalıdır");
             if (tour.Capacity <= 0)
                 throw new ValidationException("Tutum müsbət olmalıdır");
+            if (tour.Name.Trim().Length > 150)
+                throw new ValidationException("Turun adı 150 simvoldan uzun ola bilməz");
+            if (tour.Destination.Trim().Length > 100)
+                throw new ValidationException("İstiqamət 100 simvoldan uzun ola bilməz");
         }
     }
 }

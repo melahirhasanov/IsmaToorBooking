@@ -94,6 +94,8 @@ namespace Service.Services
 
             if (booking.SeatCount <= 0)
                 throw new ValidationException("Yer sayı müsbət tam ədəd olmalıdır");
+            if (booking.CustomerName.Trim().Length > 100)
+                throw new ValidationException("Müştərinin adı 100 simvoldan uzun ola bilməz");
         }
     }
 }
