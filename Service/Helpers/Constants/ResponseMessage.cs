@@ -29,5 +29,8 @@
         public const string BookingListEmpty = "Rezervasiya siyahısı boşdur.";
         public const string BookingUpdated = "Rezervasiya uğurla yeniləndi.";
         public const string BookingDeleted = "Rezervasiya uğurla silindi.";
+        public const string AvailableSeats = "Boş yer sayı: {0}";
+        public const string BookingCancelled = "Rezervasiya ləğv edildi, yerlər boşaldı.";
+        public const string BookingAlreadyCancelled = "Bu rezervasiya artıq ləğv edilib.";
     }
 }

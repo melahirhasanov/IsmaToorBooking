@@ -3,6 +3,7 @@ using Repository.Repositories.IRepositories;
 using Service.Helpers.Exceptions;
 using Service.Services.IServices;
 using System.Collections.Generic;
+using System.Reflection.Metadata.Ecma335;
 
 namespace Service.Services
 {
@@ -66,7 +67,11 @@ namespace Service.Services
             _unit.TourRepository.Delete(tour);
             _unit.SaveChanges();
         }
-
+        public int GetAvailableSeats(int tourId)
+        {
+            var tour = GetById(tourId);      
+          return tour.Capacity-_unit.BookingRepository.GetActiveSeatCount(tourId);
+        }
         private static void Validate(Tour tour)
         {
             if (string.IsNullOrWhiteSpace(tour.Name))

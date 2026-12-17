@@ -86,6 +86,16 @@ namespace Service.Services
                 throw new CapacityExceededException(
                     $"Kifayət qədər yer yoxdur. Boş yer: {available}, istənilən: {requestedSeats}");
         }
+        public bool CancelBooking(int bookingId)
+        {
+            var booking = GetById(bookingId);
+            if (booking.Status == BookingStatus.Cancelled)
+                return false;                            // artıq ləğv edilib, heç nə dəyişmə
+
+            booking.Status = BookingStatus.Cancelled;
+            _unit.SaveChanges();
+            return true;                                 // indi ləğv etdik
+        }
 
         private static void Validate(Booking booking)
         {

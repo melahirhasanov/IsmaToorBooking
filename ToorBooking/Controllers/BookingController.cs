@@ -87,6 +87,15 @@ namespace ToorBooking.Controllers
             _bookingService.Delete(id);
             ConsoleColorHelper.Green(ResponseMessage.BookingDeleted);
         });
+        public void Cancel() => Execute(() =>
+        {
+            int id = ConsoleInput.ReadInt("Ləğv ediləcək rezervasiyanın Id-sini daxil edin:");
+
+            if (_bookingService.CancelBooking(id))
+                ConsoleColorHelper.Green(ResponseMessage.BookingCancelled);
+            else
+                ConsoleColorHelper.Yellow(ResponseMessage.BookingAlreadyCancelled);
+        });
 
         private static void Show(Booking booking)
         {

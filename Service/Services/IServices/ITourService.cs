@@ -12,5 +12,6 @@ namespace Service.Services.IServices
         Tour GetById(int id);
         void Update(int id, Tour tour);
         void Delete(int id);
+        int GetAvailableSeats(int tourId);
     }
 }

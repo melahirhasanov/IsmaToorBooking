@@ -92,6 +92,12 @@ namespace ToorBooking.Controllers
         _tourService.Delete(id);
         ConsoleColorHelper.Green(ResponseMessage.TourDeleted);
     });
+        public void GetAviableSeatCount() => Execute(() =>
+        {
+            int id = ConsoleInput.ReadInt("Turun Id-sini daxil edin:");
+            int seats = _tourService.GetAvailableSeats(id);
+            ConsoleColorHelper.Green(string.Format(ResponseMessage.AvailableSeats, seats));
+        });
 
     private static void Show(Tour tour)
         {
