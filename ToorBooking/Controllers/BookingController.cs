@@ -4,6 +4,7 @@ using Service.Helpers.Constants;
 using Service.Helpers.Exceptions;
 using Service.Services;
 using Service.Services.IServices;
+using System.Net.NetworkInformation;
 using ToorBooking.Helpers;
 
 namespace ToorBooking.Controllers
@@ -35,15 +36,7 @@ namespace ToorBooking.Controllers
 
         public void GetAll() => Execute(() =>
         {
-            var bookings = _bookingService.GetAll();
-            if (bookings.Count == 0)
-            {
-                ConsoleColorHelper.Yellow(ResponseMessage.BookingListEmpty);
-                return;
-            }
-
-            foreach (var booking in bookings)
-                Show(booking);
+            ShowList(_bookingService.GetAll(), ResponseMessage.BookingListEmpty);
         });
 
         public void GetById() => Execute(() =>
@@ -96,7 +89,28 @@ namespace ToorBooking.Controllers
             else
                 ConsoleColorHelper.Yellow(ResponseMessage.BookingAlreadyCancelled);
         });
+        public void GetByTour() => Execute(() =>
+        {
+            int tourId = ConsoleInput.ReadInt("Turun Id-sini daxil edin:");
+            ShowList(_bookingService.GetBookingsByTour(tourId), ResponseMessage.BookingNotFound);
+        });
 
+        public void Search() => Execute(() =>
+        {
+            string customerName = ConsoleInput.ReadText("Müştərinin adını və ya bir hissəsini daxil edin:");
+            ShowList(_bookingService.SearchBookings(customerName), ResponseMessage.BookingNotFound);
+        });
+        private static void ShowList(List<Booking> bookings, string emptyMessage)
+        {
+            if (bookings.Count == 0)
+            {
+                ConsoleColorHelper.Yellow(emptyMessage);
+                return;
+            }
+
+            foreach (var booking in bookings)
+                Show(booking);
+        }
         private static void Show(Booking booking)
         {
             ConsoleColorHelper.Green(

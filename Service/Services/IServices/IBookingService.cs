@@ -10,5 +10,8 @@ namespace Service.Services.IServices
         void Update(int id, Booking booking);
         void Delete(int id);
         bool CancelBooking(int bookingId);
+
+        List<Booking> GetBookingsByTour(int tourId);
+        List<Booking> SearchBookings(string customerName);
     }
 }

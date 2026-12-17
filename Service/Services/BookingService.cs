@@ -96,7 +96,17 @@ namespace Service.Services
             _unit.SaveChanges();
             return true;                                 // indi ləğv etdik
         }
+        public List<Booking> GetBookingsByTour(int tourId) { 
+        GetTour(tourId);
+            return _unit.BookingRepository.GetByTour(tourId);
+        }
+        public List<Booking> SearchBookings(string customerName)
+{
+    if (string.IsNullOrWhiteSpace(customerName))
+        throw new ValidationException("Axtarış mətni boş ola bilməz");
 
+    return _unit.BookingRepository.SearchByCustomer(customerName.Trim());
+}
         private static void Validate(Booking booking)
         {
             if (string.IsNullOrWhiteSpace(booking.CustomerName))

@@ -40,7 +40,7 @@ void TourMenu()
         Console.WriteLine("4 - Turu yenilə");
         Console.WriteLine("5 - Turu sil");
         Console.WriteLine("6 - Boş yerləri göstər");
-            Console.WriteLine("0 - Geri");
+        Console.WriteLine("0 - Geri");
         ConsoleColorHelper.Magenta("Seçim edin:");
 
         switch (ConsoleInput.ReadLineOrExit())
@@ -69,6 +69,8 @@ void BookingMenu()
         Console.WriteLine("4 - Rezervasiyanı yenilə");
         Console.WriteLine("5 - Rezervasiyanı sil");
         Console.WriteLine("6 - Rezervasiyanı ləğv et");
+        Console.WriteLine("7 - Turun rezervasiyalarını göstər");
+        Console.WriteLine("8 - Müştəri adına görə axtar");
         Console.WriteLine("0 - Geri");
         ConsoleColorHelper.Magenta("Seçim edin:");
 
@@ -80,6 +82,8 @@ void BookingMenu()
             case "4": bookingController.Update(); break;
             case "5": bookingController.Delete(); break;
             case "6": bookingController.Cancel(); break;
+            case "7": bookingController.GetByTour(); break;
+            case "8": bookingController.Search(); break;
             case "0": return;
             default: ConsoleColorHelper.Red(ResponseMessage.InvalidOption); break;
         }

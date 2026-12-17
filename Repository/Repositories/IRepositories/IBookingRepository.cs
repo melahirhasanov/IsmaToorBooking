@@ -9,6 +9,8 @@ namespace Repository.Repositories.IRepositories
     {
         int GetActiveSeatCount(int tourId, int? excludeBookingId = null);
         bool AnyByTour(int tourId);
+        List<Booking> GetByTour(int tourId);
+        List<Booking> SearchByCustomer(string customerName);
 
     }
 }
