@@ -26,7 +26,7 @@ namespace Repository.Repositories
             return _dbSet.Where(b=>b.TourId == tourId&&b.Status==BookingStatus.Active&&b.Id!=excludeBookingId).Sum(b=>b.SeatCount);
         }
         public List<Booking> GetByTour(int tourId) { 
-        return _dbSet.Include(b=>b.Tour).Where(b=>b.Id==tourId).ToList();
+        return _dbSet.Include(b=>b.Tour).Where(b=>b.TourId==tourId).ToList();
 
         }
         public List<Booking> SearchByCustomer(string customerName)
