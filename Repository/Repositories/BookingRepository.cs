@@ -33,5 +33,26 @@ namespace Repository.Repositories
         {
             return _dbSet.Include(b=>b.Tour).Where(b=>b.CustomerName.Contains(customerName)).ToList();
         }
+        public List<Booking> Filter(BookingStatus? status, DateTime? createdFrom, DateTime? createdTo, bool ascending)
+        {
+            IQueryable<Booking> query = _dbSet.Include(b => b.Tour);
+    if (status is not null)
+                query = query.Where(b => b.Status == status);
+
+            if (createdFrom is not null)
+                query = query.Where(b => b.CreatedAt >= createdFrom);
+
+            if (createdTo is not null)
+            {
+                DateTime nextDay = createdTo.Value.AddDays(1);
+                query = query.Where(b => b.CreatedAt < nextDay);
+            }
+
+            query = ascending
+                ? query.OrderBy(b => b.SeatCount)
+                : query.OrderByDescending(b => b.SeatCount);
+            return query.ToList();
+        }
+        
     }
 }

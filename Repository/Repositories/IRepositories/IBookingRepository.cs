@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Domain.Enums;
 
 namespace Repository.Repositories.IRepositories
 {
@@ -11,6 +12,7 @@ namespace Repository.Repositories.IRepositories
         bool AnyByTour(int tourId);
         List<Booking> GetByTour(int tourId);
         List<Booking> SearchByCustomer(string customerName);
+        List<Booking> Filter(BookingStatus? status, DateTime? createdFrom, DateTime? createdTo, bool ascending);
 
     }
 }

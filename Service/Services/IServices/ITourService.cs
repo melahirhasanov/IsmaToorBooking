@@ -2,7 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-
+using Domain.Dtos;
 namespace Service.Services.IServices
 {
     public  interface ITourService
@@ -13,5 +13,9 @@ namespace Service.Services.IServices
         void Update(int id, Tour tour);
         void Delete(int id);
         int GetAvailableSeats(int tourId);
+        List<Tour> SearchTours(string keyword);
+        List<Tour> FilterTours(string? destination, decimal? minPrice, decimal? maxPrice,
+    DateTime? startFrom, DateTime? startTo, bool ascending);
+        List<TourBookedSeats> GetMostBookedTours(int topCount);
     }
 }

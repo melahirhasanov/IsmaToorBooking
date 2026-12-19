@@ -4,7 +4,7 @@ using Service.Helpers.Exceptions;
 using Service.Services.IServices;
 using System.Collections.Generic;
 using System.Reflection.Metadata.Ecma335;
-
+using Domain.Dtos;
 namespace Service.Services
 {
     public class TourService : ITourService
@@ -71,6 +71,32 @@ namespace Service.Services
         {
             var tour = GetById(tourId);      
           return tour.Capacity-_unit.BookingRepository.GetActiveSeatCount(tourId);
+        }
+        public List<Tour> SearchTours(string keyword)
+        {
+            if (string.IsNullOrWhiteSpace(keyword))
+                throw new ValidationException("Axtarış mətni boş ola bilməz");
+            return _unit.TourRepository.SearchTours(keyword.Trim());
+        }
+  
+public List<Tour> FilterTours(string? destination, decimal? minPrice, decimal? maxPrice,
+    DateTime? startFrom, DateTime? startTo, bool ascending)
+        {
+            if (minPrice > maxPrice)
+                throw new ValidationException("Minimum qiymət maksimumdan böyük ola bilməz");
+
+            if (startFrom > startTo)
+                throw new ValidationException("Başlanğıc tarix son tarixdən böyük ola bilməz");
+
+            return _unit.TourRepository.Filter(destination?.Trim(), minPrice, maxPrice,
+                startFrom, startTo, ascending);
+        }
+        public List<TourBookedSeats> GetMostBookedTours(int topCount)
+        {
+            if (topCount <= 0)
+                throw new ValidationException("Say müsbət olmalıdır");
+
+            return _unit.TourRepository.GetMostBooked(topCount);
         }
         private static void Validate(Tour tour)
         {

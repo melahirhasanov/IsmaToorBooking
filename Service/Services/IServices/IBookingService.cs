@@ -1,4 +1,5 @@
 ﻿using Domain.Models;
+using Domain.Enums;
 
 namespace Service.Services.IServices
 {
@@ -13,5 +14,6 @@ namespace Service.Services.IServices
 
         List<Booking> GetBookingsByTour(int tourId);
         List<Booking> SearchBookings(string customerName);
+        List<Booking> FilterBookings(BookingStatus? status, DateTime? createdFrom, DateTime? createdTo, bool ascending);
     }
 }

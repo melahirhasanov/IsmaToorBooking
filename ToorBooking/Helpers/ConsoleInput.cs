@@ -2,7 +2,7 @@
 using System.Text.RegularExpressions;
 using Service.Helpers.Constants;
 using Service.Helpers.Exceptions;
-
+using Domain.Enums;
 namespace ToorBooking.Helpers
 {
     internal static class ConsoleInput
@@ -25,6 +25,14 @@ namespace ToorBooking.Helpers
             return input.Trim();
         }
 
+        public static BookingStatus? ReadOptionalStatus() =>
+    Ask<BookingStatus?>("Status (1 - Aktiv, 2 - Ləğv edilmiş, boş - hamısı):", null, input =>
+    {
+        if (input.Length == 0) return null;
+        if (input == "1") return BookingStatus.Active;
+        if (input == "2") return BookingStatus.Cancelled;
+        throw new ValidationException(ResponseMessage.InvalidOption);
+    });
         public static bool TryParseInt(string input, out int value) =>
             int.TryParse(input, NumberStyles.None, CultureInfo.InvariantCulture, out value);
 
@@ -35,6 +43,21 @@ namespace ToorBooking.Helpers
                 validate?.Invoke(value);
                 return value;
             });
+        public static string? ReadOptionalText(string prompt) =>
+    Ask<string?>(prompt, null, input => input.Length == 0 ? null : input);
+
+        public static decimal? ReadOptionalPrice(string prompt) =>
+            Ask<decimal?>(prompt, null, input => input.Length == 0 ? null : ParsePrice(input));
+
+        public static DateTime? ReadOptionalDate(string prompt) =>
+            Ask<DateTime?>(prompt, null, input => input.Length == 0 ? null : ParseDate(input));
+
+        public static bool ReadSortOrder() =>
+            ReadInt("Sıralama: 1 - artan, 2 - azalan", value =>
+            {
+                if (value != 1 && value != 2)
+                    throw new ValidationException(ResponseMessage.InvalidOption);
+            }) == 1;
 
         public static decimal ReadPrice(string prompt, decimal? defaultValue = null) =>
             Ask(prompt, defaultValue?.ToString(CultureInfo.InvariantCulture), ParsePrice);

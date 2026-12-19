@@ -6,6 +6,7 @@ using Service.Services;
 using Service.Services.IServices;
 using System.Net.NetworkInformation;
 using ToorBooking.Helpers;
+using Domain.Enums;
 
 namespace ToorBooking.Controllers
 {
@@ -111,6 +112,21 @@ namespace ToorBooking.Controllers
             foreach (var booking in bookings)
                 Show(booking);
         }
+        public void Filter() => Execute(() =>
+        {
+            // 1. Soruş
+            ConsoleColorHelper.Yellow("Meyar istəmirsinizsə, boş buraxıb Enter basın.");
+            BookingStatus? status = ConsoleInput.ReadOptionalStatus();
+            DateTime? createdFrom = ConsoleInput.ReadOptionalDate("Bu tarixdən (gün.ay.il):");
+            DateTime? createdTo = ConsoleInput.ReadOptionalDate("Bu tarixədək (gün.ay.il):");
+            bool ascending = ConsoleInput.ReadSortOrder();
+
+            // 2. Servisi çağır
+            var bookings = _bookingService.FilterBookings(status, createdFrom, createdTo, ascending);
+
+            // 3. Göstər
+            ShowList(bookings, ResponseMessage.BookingNotFound);
+        });
         private static void Show(Booking booking)
         {
             ConsoleColorHelper.Green(

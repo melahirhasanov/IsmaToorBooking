@@ -107,6 +107,13 @@ namespace Service.Services
 
     return _unit.BookingRepository.SearchByCustomer(customerName.Trim());
 }
+        public List<Booking> FilterBookings(BookingStatus? status, DateTime? createdFrom, DateTime? createdTo, bool ascending)
+        {
+            if (createdFrom > createdTo)
+                throw new ValidationException("Başlanğıc tarix son tarixdən böyük ola bilməz");
+
+            return _unit.BookingRepository.Filter(status, createdFrom, createdTo, ascending);
+        }
         private static void Validate(Booking booking)
         {
             if (string.IsNullOrWhiteSpace(booking.CustomerName))

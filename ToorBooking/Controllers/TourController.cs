@@ -98,8 +98,62 @@ namespace ToorBooking.Controllers
             int seats = _tourService.GetAvailableSeats(id);
             ConsoleColorHelper.Green(string.Format(ResponseMessage.AvailableSeats, seats));
         });
+        public void Search()=>Execute(() =>
+        {
+            string keyword = ConsoleInput.ReadText("Turun adını və ya istiqamətini daxil edin:");
+            var tours = _tourService.SearchTours(keyword);
+            if(tours.Count == 0) {
+                ConsoleColorHelper.Yellow(ResponseMessage.TourNotFound);
+                return;
+            }
 
-    private static void Show(Tour tour)
+            foreach (var tour in tours)
+                Show(tour);
+        });
+        public void Filter() => Execute(() =>
+        {
+            // 1. Soruş
+            ConsoleColorHelper.Yellow("Meyar istəmirsinizsə, boş buraxıb Enter basın.");
+            string? destination = ConsoleInput.ReadOptionalText("İstiqamət:");
+            decimal? minPrice = ConsoleInput.ReadOptionalPrice("Minimum qiymət:");
+            decimal? maxPrice = ConsoleInput.ReadOptionalPrice("Maksimum qiymət:");
+            DateTime? startFrom = ConsoleInput.ReadOptionalDate("Bu tarixdən (gün.ay.il):");
+            DateTime? startTo = ConsoleInput.ReadOptionalDate("Bu tarixədək (gün.ay.il):");
+            bool ascending = ConsoleInput.ReadSortOrder();
+            var tours = _tourService.FilterTours(destination, minPrice, maxPrice, startFrom, startTo, ascending);
+            if (tours.Count == 0)
+            {
+                ConsoleColorHelper.Yellow(ResponseMessage.TourNotFound);
+                return;
+            }
+
+            foreach (var tour in tours)
+                Show(tour);
+        });
+        public void GetMostBooked() => Execute(() =>
+        {
+            // 1. Soruş
+            int topCount = ConsoleInput.ReadInt("Neçə tur göstərilsin?");
+
+            // 2. Servisi çağır
+            var tours = _tourService.GetMostBookedTours(topCount);
+
+            // 3. Göstər
+            if (tours.Count == 0)
+            {
+                ConsoleColorHelper.Yellow("Aktiv rezervasiyası olan tur yoxdur.");
+                return;
+            }
+
+            int place = 1;
+            foreach (var item in tours)
+            {
+                ConsoleColorHelper.Green($"{place}. {item.TourName} | Tutulmuş yer: {item.BookedSeats}");
+                place++;
+            }
+        });
+
+        private static void Show(Tour tour)
         {
             ConsoleColorHelper.Green(
                 $"{tour.Id}. {tour.Name} | {tour.Destination} | {tour.StartDate:dd.MM.yyyy} | {tour.Price:0.00} AZN | Tutum: {tour.Capacity}");

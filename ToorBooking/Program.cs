@@ -40,6 +40,9 @@ void TourMenu()
         Console.WriteLine("4 - Turu yenilə");
         Console.WriteLine("5 - Turu sil");
         Console.WriteLine("6 - Boş yerləri göstər");
+        Console.WriteLine("7 - Tur axtar");
+        Console.WriteLine("8 - Turları filtrlə");
+        Console.WriteLine("9 - Ən çox rezerv olunan turlar");
         Console.WriteLine("0 - Geri");
         ConsoleColorHelper.Magenta("Seçim edin:");
 
@@ -52,6 +55,11 @@ void TourMenu()
             case "5": tourController.Delete(); break;
             case "6":
                 tourController.GetAviableSeatCount(); break;
+            case "7":
+                tourController.Search(); break;
+            case "8": tourController.Filter(); break;
+            case "9": tourController.GetMostBooked(); break;
+
             case "0": return;             // əsas menyuya qayıdır
             default: ConsoleColorHelper.Red(ResponseMessage.InvalidOption); break;
         }
@@ -71,6 +79,7 @@ void BookingMenu()
         Console.WriteLine("6 - Rezervasiyanı ləğv et");
         Console.WriteLine("7 - Turun rezervasiyalarını göstər");
         Console.WriteLine("8 - Müştəri adına görə axtar");
+        Console.WriteLine("9 - Rezervasiyaları filtrlə");
         Console.WriteLine("0 - Geri");
         ConsoleColorHelper.Magenta("Seçim edin:");
 
@@ -84,6 +93,7 @@ void BookingMenu()
             case "6": bookingController.Cancel(); break;
             case "7": bookingController.GetByTour(); break;
             case "8": bookingController.Search(); break;
+                case "9": bookingController.Filter(); break;
             case "0": return;
             default: ConsoleColorHelper.Red(ResponseMessage.InvalidOption); break;
         }
