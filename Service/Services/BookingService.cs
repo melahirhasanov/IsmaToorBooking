@@ -21,13 +21,10 @@ namespace Service.Services
         public void Create(Booking booking)
         {
             booking.CustomerName = TextHelper.Normalize(booking.CustomerName);
-            Validate(booking);
+            CheckTourForBooking(booking.TourId);
+            CheckCustomerName(booking.CustomerName);
+            CheckSeatCount(booking.TourId, booking.SeatCount);
             var tour = GetTour(booking.TourId);
-
-            if (HasStarted(tour))
-                throw new ValidationException("Tur artıq başlayıb, rezervasiya etmək olmaz");
-
-            CheckCapacity(tour, booking.SeatCount);
 
             booking.Status = BookingStatus.Active;
             booking.CreatedAt = DateTime.Now;
@@ -53,21 +50,16 @@ namespace Service.Services
 
         public void Update(int id, Booking booking)
         {
+            CheckBookingEditable(id);
             var existing = GetById(id);
-            if (existing.Status == BookingStatus.Cancelled)
-                throw new ValidationException("Ləğv edilmiş rezervasiyanı yeniləmək olmaz");
 
             if (booking.TourId != existing.TourId)
                 throw new ValidationException("Rezervasiyanın turunu dəyişmək olmaz. Başqa tur üçün yeni rezervasiya yaradın");
 
             booking.CustomerName = TextHelper.Normalize(booking.CustomerName);
-            Validate(booking);
+            CheckCustomerName(booking.CustomerName);
+            CheckSeatCount(existing.TourId, booking.SeatCount, existing.Id);
             var tour = GetTour(existing.TourId);
-
-            if (booking.SeatCount > existing.SeatCount && HasStarted(tour))
-                throw new ValidationException("Tur artıq başlayıb, yer sayını artırmaq olmaz");
-
-            CheckCapacity(tour, booking.SeatCount, existing.Id);
 
             existing.TotalPrice = CalculateNewTotal(existing, booking.SeatCount, tour.Price);
             existing.CustomerName = booking.CustomerName;
@@ -147,17 +139,53 @@ namespace Service.Services
 
             return _unit.BookingRepository.Filter(status, createdFrom, createdTo, ascending);
         }
-        private static void Validate(Booking booking)
+        public void CheckTourForBooking(int tourId)
         {
-            if (string.IsNullOrWhiteSpace(booking.CustomerName))
-                throw new ValidationException("Müştərinin adı boş ola bilməz");
+            var tour = GetTour(tourId);
 
-            if (booking.SeatCount <= 0)
-                throw new ValidationException("Yer sayı müsbət tam ədəd olmalıdır");
-            if (booking.CustomerName.Length > 100)
+            if (HasStarted(tour))
+                throw new ValidationException("Tur artıq başlayıb, rezervasiya etmək olmaz");
+
+            int available = tour.Capacity - _unit.BookingRepository.GetActiveSeatCount(tourId);
+            if (available <= 0)
+                throw new CapacityExceededException("Bu turda boş yer qalmayıb");
+        }
+
+        public void CheckBookingEditable(int bookingId)
+        {
+            var booking = GetById(bookingId);
+
+            if (booking.Status == BookingStatus.Cancelled)
+                throw new ValidationException("Ləğv edilmiş rezervasiyanı yeniləmək olmaz");
+        }
+
+        public void CheckCustomerName(string customerName)
+        {
+            customerName = TextHelper.Normalize(customerName);
+
+            if (customerName.Length == 0)
+                throw new ValidationException("Müştərinin adı boş ola bilməz");
+            if (customerName.Length > 100)
                 throw new ValidationException("Müştərinin adı 100 simvoldan uzun ola bilməz");
-            if (!TextHelper.IsValidName(booking.CustomerName))
+            if (!TextHelper.IsValidName(customerName))
                 throw new ValidationException("Müştərinin adında yalnız hərflər, boşluq, \"-\" və \"'\" ola bilər");
+        }
+
+        public void CheckSeatCount(int tourId, int seatCount, int? bookingId = null)
+        {
+            if (seatCount <= 0)
+                throw new ValidationException("Yer sayı müsbət tam ədəd olmalıdır");
+
+            var tour = GetTour(tourId);
+
+            if (bookingId is not null)
+            {
+                var existing = GetById(bookingId.Value);
+                if (seatCount > existing.SeatCount && HasStarted(tour))
+                    throw new ValidationException("Tur artıq başlayıb, yer sayını artırmaq olmaz");
+            }
+
+            CheckCapacity(tour, seatCount, bookingId);
         }
     }
 }

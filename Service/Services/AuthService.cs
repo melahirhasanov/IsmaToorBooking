@@ -22,16 +22,10 @@ namespace Service.Services
         public void Register(string fullName, string email, string password, string confirmPassword)
         {
             fullName = ValidateFullName(fullName);
+            CheckEmail(email);
             email = ValidateEmail(email);
             ValidatePassword(password);
-
-            if (string.IsNullOrWhiteSpace(confirmPassword))
-                throw new ValidationException("Şifrənin təkrarı boş ola bilməz");
-            if (password != confirmPassword)
-                throw new ValidationException("Şifrələr eyni deyil");
-
-            if (_unit.UserRepository.EmailExists(email))
-                throw new ValidationException("Bu e-poçt artıq qeydiyyatdan keçib");
+            CheckPasswordConfirmation(password, confirmPassword);
 
             _unit.UserRepository.Create(new User
             {
@@ -55,6 +49,32 @@ namespace Service.Services
                 throw new ValidationException(ResponseMessage.InvalidCredentials);
 
             return user;
+        }
+
+        public void CheckFullName(string fullName)
+        {
+            ValidateFullName(fullName);
+        }
+
+        public void CheckEmail(string email)
+        {
+            email = ValidateEmail(email);
+
+            if (_unit.UserRepository.EmailExists(email))
+                throw new ValidationException("Bu e-poçt artıq qeydiyyatdan keçib");
+        }
+
+        public void CheckPassword(string password)
+        {
+            ValidatePassword(password);
+        }
+
+        public void CheckPasswordConfirmation(string password, string confirmPassword)
+        {
+            if (string.IsNullOrWhiteSpace(confirmPassword))
+                throw new ValidationException("Şifrənin təkrarı boş ola bilməz");
+            if (password != confirmPassword)
+                throw new ValidationException("Şifrələr eyni deyil");
         }
 
         private static string ValidateFullName(string fullName)

@@ -18,10 +18,11 @@ namespace ToorBooking.Controllers
 
         public void Register() => Execute(() =>
         {
-            string fullName = ConsoleInput.ReadRawText("Ad və soyad:");
-            string email = ConsoleInput.ReadRawText("E-poçt:");
-            string password = ConsoleInput.ReadPassword("Şifrə:");
-            string confirmPassword = ConsoleInput.ReadPassword("Şifrəni təkrar daxil edin:");
+            string fullName = ConsoleInput.ReadRawText("Ad və soyad:", _authService.CheckFullName);
+            string email = ConsoleInput.ReadRawText("E-poçt:", _authService.CheckEmail);
+            string password = ConsoleInput.ReadPassword("Şifrə:", _authService.CheckPassword);
+            string confirmPassword = ConsoleInput.ReadPassword("Şifrəni təkrar daxil edin:",
+                confirm => _authService.CheckPasswordConfirmation(password, confirm));
 
             _authService.Register(fullName, email, password, confirmPassword);
 

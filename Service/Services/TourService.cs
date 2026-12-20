@@ -23,11 +23,11 @@ namespace Service.Services
         {
             tour.Name = TextHelper.Normalize(tour.Name);
             tour.Destination = TextHelper.Normalize(tour.Destination);
-            Validate(tour);
-
-            if (tour.StartDate.Date < DateTime.Today)
-                throw new ValidationException("Turun başlama tarixi keçmişdə ola bilməz");
-
+            CheckName(tour.Name);
+            CheckDestination(tour.Destination);
+            CheckStartDate(tour.StartDate);
+            CheckPrice(tour.Price);
+            CheckCapacity(tour.Capacity);
             EnsureNotDuplicate(tour);
 
             _unit.TourRepository.Create(tour);
@@ -53,15 +53,11 @@ namespace Service.Services
             var existing = GetById(id);
             tour.Name = TextHelper.Normalize(tour.Name);
             tour.Destination = TextHelper.Normalize(tour.Destination);
-            Validate(tour);
-
-            if (tour.StartDate.Date != existing.StartDate.Date && tour.StartDate.Date < DateTime.Today)
-                throw new ValidationException("Turun tarixini keçmişə dəyişmək olmaz");
-
-            int booked = _unit.BookingRepository.GetActiveSeatCount(id);
-            if (tour.Capacity < booked)
-                throw new ValidationException($"Tutum {booked}-dən az ola bilməz, artıq {booked} yer tutulub");
-
+            CheckName(tour.Name);
+            CheckDestination(tour.Destination);
+            CheckStartDate(tour.StartDate, existing.StartDate);
+            CheckPrice(tour.Price);
+            CheckCapacity(tour.Capacity, id);
             EnsureNotDuplicate(tour, id);
 
             existing.Name = tour.Name;
@@ -122,24 +118,56 @@ public List<Tour> FilterTours(string? destination, decimal? minPrice, decimal? m
                 throw new ValidationException("Bu adda, istiqamətdə və tarixdə tur artıq mövcuddur");
         }
 
-        private static void Validate(Tour tour)
+        public void CheckName(string name)
         {
-            if (string.IsNullOrWhiteSpace(tour.Name))
+            name = TextHelper.Normalize(name);
+            if (name.Length == 0)
                 throw new ValidationException("Turun adı boş ola bilməz");
-            if (string.IsNullOrWhiteSpace(tour.Destination))
-                throw new ValidationException("İstiqamət boş ola bilməz");
-            if (tour.Price <= 0)
-                throw new ValidationException("Qiymət müsbət olmalıdır");
-            if (tour.Price > MaxPrice)
-                throw new ValidationException($"Qiymət {MaxPrice:0.00} AZN-dən çox ola bilməz");
-            if (tour.Capacity <= 0)
-                throw new ValidationException("Tutum müsbət olmalıdır");
-            if (tour.Capacity > MaxCapacity)
-                throw new ValidationException($"Tutum {MaxCapacity}-dən çox ola bilməz");
-            if (tour.Name.Trim().Length > 150)
+            if (name.Length > 150)
                 throw new ValidationException("Turun adı 150 simvoldan uzun ola bilməz");
-            if (tour.Destination.Trim().Length > 100)
+        }
+
+        public void CheckDestination(string destination)
+        {
+            destination = TextHelper.Normalize(destination);
+            if (destination.Length == 0)
+                throw new ValidationException("İstiqamət boş ola bilməz");
+            if (destination.Length > 100)
                 throw new ValidationException("İstiqamət 100 simvoldan uzun ola bilməz");
+        }
+
+        public void CheckStartDate(DateTime startDate, DateTime? currentStartDate = null)
+        {
+            if (currentStartDate is not null && startDate.Date == currentStartDate.Value.Date)
+                return;
+
+            if (startDate.Date < DateTime.Today)
+                throw new ValidationException(currentStartDate is null
+                    ? "Turun başlama tarixi keçmişdə ola bilməz"
+                    : "Turun tarixini keçmişə dəyişmək olmaz");
+        }
+
+        public void CheckPrice(decimal price)
+        {
+            if (price <= 0)
+                throw new ValidationException("Qiymət müsbət olmalıdır");
+            if (price > MaxPrice)
+                throw new ValidationException($"Qiymət {MaxPrice:0.00} AZN-dən çox ola bilməz");
+        }
+
+        public void CheckCapacity(int capacity, int? tourId = null)
+        {
+            if (capacity <= 0)
+                throw new ValidationException("Tutum müsbət olmalıdır");
+            if (capacity > MaxCapacity)
+                throw new ValidationException($"Tutum {MaxCapacity}-dən çox ola bilməz");
+
+            if (tourId is not null)
+            {
+                int booked = _unit.BookingRepository.GetActiveSeatCount(tourId.Value);
+                if (capacity < booked)
+                    throw new ValidationException($"Tutum {booked}-dən az ola bilməz, artıq {booked} yer tutulub");
+            }
         }
     }
 }

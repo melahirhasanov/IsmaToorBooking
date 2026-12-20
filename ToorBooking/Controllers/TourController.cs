@@ -19,11 +19,11 @@ namespace ToorBooking.Controllers
 
         public void Create() => Execute(() =>
         {
-            string name = ConsoleInput.ReadText("Turun adını daxil edin:");
-            string destination = ConsoleInput.ReadText("İstiqaməti daxil edin:");
-            DateTime startDate = ConsoleInput.ReadDate("Başlama tarixini daxil edin (gün.ay.il):");
-            decimal price = ConsoleInput.ReadPrice("Qiyməti daxil edin:");
-            int capacity = ConsoleInput.ReadInt("Tutumu daxil edin:");
+            string name = ConsoleInput.ReadText("Turun adını daxil edin:", validate: _tourService.CheckName);
+            string destination = ConsoleInput.ReadText("İstiqaməti daxil edin:", validate: _tourService.CheckDestination);
+            DateTime startDate = ConsoleInput.ReadDate("Başlama tarixini daxil edin (gün.ay.il):", validate: date => _tourService.CheckStartDate(date));
+            decimal price = ConsoleInput.ReadPrice("Qiyməti daxil edin:", validate: _tourService.CheckPrice);
+            int capacity = ConsoleInput.ReadInt("Tutumu daxil edin:", capacity => _tourService.CheckCapacity(capacity));
 
             _tourService.Create(new Tour
             {
@@ -51,18 +51,18 @@ namespace ToorBooking.Controllers
 
         public void GetById() => Execute(() =>
         {
-            int id = ConsoleInput.ReadInt("Turun Id-sini daxil edin:");
+            int id = ConsoleInput.ReadInt("Turun Id-sini daxil edin:", id => _tourService.GetById(id));
             Show(_tourService.GetById(id));
         });
         public void Update() => Execute(() =>
         {
-            int id = ConsoleInput.ReadInt("Yenilənəcək Turun Id-sini daxil edin:");
+            int id = ConsoleInput.ReadInt("Yenilənəcək Turun Id-sini daxil edin:", id => _tourService.GetById(id));
             var tour = _tourService.GetById(id);
-            string name = ConsoleInput.ReadText($"Yeni ad ({tour.Name}):", tour.Name);
-            string destination = ConsoleInput.ReadText($"Yeni istiqamət ({tour.Destination}):", tour.Destination);
-            DateTime startDate = ConsoleInput.ReadDate($"Yeni tarix ({tour.StartDate:dd.MM.yyyy}):", tour.StartDate);
-            decimal price = ConsoleInput.ReadPrice($"Yeni qiymət ({tour.Price:0.00}):", tour.Price);
-            int capacity = ConsoleInput.ReadInt($"Yeni tutum ({tour.Capacity}):", defaultValue: tour.Capacity);
+            string name = ConsoleInput.ReadText($"Yeni ad ({tour.Name}):", tour.Name, _tourService.CheckName);
+            string destination = ConsoleInput.ReadText($"Yeni istiqamət ({tour.Destination}):", tour.Destination, _tourService.CheckDestination);
+            DateTime startDate = ConsoleInput.ReadDate($"Yeni tarix ({tour.StartDate:dd.MM.yyyy}):", tour.StartDate, date => _tourService.CheckStartDate(date, tour.StartDate));
+            decimal price = ConsoleInput.ReadPrice($"Yeni qiymət ({tour.Price:0.00}):", tour.Price, _tourService.CheckPrice);
+            int capacity = ConsoleInput.ReadInt($"Yeni tutum ({tour.Capacity}):", capacity => _tourService.CheckCapacity(capacity, id), tour.Capacity);
             _tourService.Update(id, new Tour
             {
                 Name = name,
@@ -77,7 +77,7 @@ namespace ToorBooking.Controllers
     
     public void Delete() => Execute(() =>
     {
-        int id = ConsoleInput.ReadInt("Silinəcək turun Id-sini daxil edin:");
+        int id = ConsoleInput.ReadInt("Silinəcək turun Id-sini daxil edin:", id => _tourService.GetById(id));
         Show(_tourService.GetById(id));
 
         if (!ConsoleInput.Confirm(ResponseMessage.ConfirmDelete))
@@ -91,7 +91,7 @@ namespace ToorBooking.Controllers
     });
         public void GetAvailableSeats() => Execute(() =>
         {
-            int id = ConsoleInput.ReadInt("Turun Id-sini daxil edin:");
+            int id = ConsoleInput.ReadInt("Turun Id-sini daxil edin:", id => _tourService.GetById(id));
             int seats = _tourService.GetAvailableSeats(id);
             ConsoleColorHelper.Green(string.Format(ResponseMessage.AvailableSeats, seats));
         });

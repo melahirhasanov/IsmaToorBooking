@@ -20,9 +20,9 @@ namespace ToorBooking.Controllers
 
         public void Create() => Execute(() =>
         {
-            int tourId = ConsoleInput.ReadInt("Turun Id-sini daxil edin:");
-            string customerName = ConsoleInput.ReadText("Müştərinin adını daxil edin:");
-            int seatCount = ConsoleInput.ReadInt("Yer sayını daxil edin:");
+            int tourId = ConsoleInput.ReadInt("Turun Id-sini daxil edin:", _bookingService.CheckTourForBooking);
+            string customerName = ConsoleInput.ReadText("Müştərinin adını daxil edin:", validate: _bookingService.CheckCustomerName);
+            int seatCount = ConsoleInput.ReadInt("Yer sayını daxil edin:", seats => _bookingService.CheckSeatCount(tourId, seats));
 
             _bookingService.Create(new Booking
             {
@@ -41,19 +41,19 @@ namespace ToorBooking.Controllers
 
         public void GetById() => Execute(() =>
         {
-            int id = ConsoleInput.ReadInt("Rezervasiyanın Id-sini daxil edin:");
+            int id = ConsoleInput.ReadInt("Rezervasiyanın Id-sini daxil edin:", id => _bookingService.GetById(id));
             Show(_bookingService.GetById(id));
         });
 
         public void Update() => Execute(() =>
         {
-            int id = ConsoleInput.ReadInt("Yenilənəcək rezervasiyanın Id-sini daxil edin:");
+            int id = ConsoleInput.ReadInt("Yenilənəcək rezervasiyanın Id-sini daxil edin:", _bookingService.CheckBookingEditable);
             var booking = _bookingService.GetById(id);
             Show(booking);
             ConsoleColorHelper.Yellow(ResponseMessage.KeepOldValueHint);
 
-            string customerName = ConsoleInput.ReadText($"Yeni ad ({booking.CustomerName}):", booking.CustomerName);
-            int seatCount = ConsoleInput.ReadInt($"Yeni yer sayı ({booking.SeatCount}):", defaultValue: booking.SeatCount);
+            string customerName = ConsoleInput.ReadText($"Yeni ad ({booking.CustomerName}):", booking.CustomerName, _bookingService.CheckCustomerName);
+            int seatCount = ConsoleInput.ReadInt($"Yeni yer sayı ({booking.SeatCount}):", seats => _bookingService.CheckSeatCount(booking.TourId, seats, id), booking.SeatCount);
 
             _bookingService.Update(id, new Booking
             {
@@ -67,7 +67,7 @@ namespace ToorBooking.Controllers
 
         public void Delete() => Execute(() =>
         {
-            int id = ConsoleInput.ReadInt("Silinəcək rezervasiyanın Id-sini daxil edin:");
+            int id = ConsoleInput.ReadInt("Silinəcək rezervasiyanın Id-sini daxil edin:", id => _bookingService.GetById(id));
             Show(_bookingService.GetById(id));
 
             if (!ConsoleInput.Confirm(ResponseMessage.ConfirmDelete))
@@ -81,7 +81,7 @@ namespace ToorBooking.Controllers
         });
         public void Cancel() => Execute(() =>
         {
-            int id = ConsoleInput.ReadInt("Ləğv ediləcək rezervasiyanın Id-sini daxil edin:");
+            int id = ConsoleInput.ReadInt("Ləğv ediləcək rezervasiyanın Id-sini daxil edin:", id => _bookingService.GetById(id));
 
             if (_bookingService.CancelBooking(id))
                 ConsoleColorHelper.Green(ResponseMessage.BookingCancelled);

@@ -15,5 +15,9 @@ namespace Service.Services.IServices
         List<Booking> GetBookingsByTour(int tourId);
         List<Booking> SearchBookings(string customerName);
         List<Booking> FilterBookings(BookingStatus? status, DateTime? createdFrom, DateTime? createdTo, bool ascending);
+        void CheckTourForBooking(int tourId);
+        void CheckBookingEditable(int bookingId);
+        void CheckCustomerName(string customerName);
+        void CheckSeatCount(int tourId, int seatCount, int? bookingId = null);
     }
 }

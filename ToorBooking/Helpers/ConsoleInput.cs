@@ -60,17 +60,58 @@ namespace ToorBooking.Helpers
                     throw new ValidationException(ResponseMessage.InvalidOption);
             }) == 1;
 
-        public static decimal ReadPrice(string prompt, decimal? defaultValue = null) =>
-            Ask(prompt, defaultValue?.ToString(CultureInfo.InvariantCulture), ParsePrice);
+        public static decimal ReadPrice(string prompt, decimal? defaultValue = null, Action<decimal>? validate = null) =>
+            Ask(prompt, defaultValue?.ToString(CultureInfo.InvariantCulture), input =>
+            {
+                decimal value = ParsePrice(input);
+                validate?.Invoke(value);
+                return value;
+            });
 
-        public static string ReadText(string prompt, string? defaultValue = null) =>
-            Ask(prompt, defaultValue, ParseText);
+        public static string ReadText(string prompt, string? defaultValue = null, Action<string>? validate = null) =>
+            Ask(prompt, defaultValue, input =>
+            {
+                string value = ParseText(input);
+                validate?.Invoke(value);
+                return value;
+            });
 
-        public static DateTime ReadDate(string prompt, DateTime? defaultValue = null) =>
-            Ask(prompt, defaultValue?.ToString(DateFormat, CultureInfo.InvariantCulture), ParseDate);
-        public static string ReadRawText(string prompt) =>
-    Ask(prompt, null, input => input);
-        public static string ReadPassword(string prompt)
+        public static DateTime ReadDate(string prompt, DateTime? defaultValue = null, Action<DateTime>? validate = null) =>
+            Ask(prompt, defaultValue?.ToString(DateFormat, CultureInfo.InvariantCulture), input =>
+            {
+                DateTime value = ParseDate(input);
+                validate?.Invoke(value);
+                return value;
+            });
+
+        public static string ReadRawText(string prompt, Action<string>? validate = null) =>
+            Ask(prompt, null, input =>
+            {
+                validate?.Invoke(input);
+                return input;
+            });
+
+        public static string ReadPassword(string prompt, Action<string>? validate = null)
+        {
+            for (int attempt = 1; attempt <= MaxAttempts; attempt++)
+            {
+                string password = ReadMaskedInput(prompt);
+
+                try
+                {
+                    validate?.Invoke(password);
+                    return password;
+                }
+                catch (ValidationException ex)
+                {
+                    ConsoleColorHelper.Red($"{ex.Message} (cəhd {attempt}/{MaxAttempts})");
+                }
+            }
+
+            throw new InputCancelledException(string.Format(ResponseMessage.TooManyAttempts, MaxAttempts));
+        }
+
+        private static string ReadMaskedInput(string prompt)
         {
             ConsoleColorHelper.Blue($"{prompt} {ResponseMessage.CancelHint}");
 
@@ -149,7 +190,7 @@ namespace ToorBooking.Helpers
                 {
                     return parse(input);
                 }
-                catch (Exception ex) when (ex is ValidationException or NotFoundException)
+                catch (Exception ex) when (ex is ValidationException or NotFoundException or CapacityExceededException)
                 {
                     ConsoleColorHelper.Red($"{ex.Message} (cəhd {attempt}/{MaxAttempts})");
                 }
