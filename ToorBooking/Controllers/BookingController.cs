@@ -57,7 +57,7 @@ namespace ToorBooking.Controllers
 
             _bookingService.Update(id, new Booking
             {
-                TourId = booking.TourId,        // tur dəyişmir, yalnız ad və yer sayı
+                TourId = booking.TourId,
                 CustomerName = customerName,
                 SeatCount = seatCount
             });
@@ -112,17 +112,14 @@ namespace ToorBooking.Controllers
         }
         public void Filter() => Execute(() =>
         {
-            // 1. Soruş
             ConsoleColorHelper.Yellow("Meyar istəmirsinizsə, boş buraxıb Enter basın.");
             BookingStatus? status = ConsoleInput.ReadOptionalStatus();
             DateTime? createdFrom = ConsoleInput.ReadOptionalDate("Bu tarixdən (gün.ay.il):");
             DateTime? createdTo = ConsoleInput.ReadOptionalDate("Bu tarixədək (gün.ay.il):");
             bool ascending = ConsoleInput.ReadSortOrder();
 
-            // 2. Servisi çağır
             var bookings = _bookingService.FilterBookings(status, createdFrom, createdTo, ascending);
 
-            // 3. Göstər
             ShowList(bookings, ResponseMessage.BookingNotFound);
         });
         private static void Show(Booking booking)

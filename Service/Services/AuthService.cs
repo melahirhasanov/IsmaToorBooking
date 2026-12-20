@@ -10,7 +10,6 @@ namespace Service.Services
 {
     public class AuthService : IAuthService
     {
-        // ── Qaydalar (şablonlar) ──
         private static readonly Regex EmailPattern = new(@"^[^@\s]+@[^@\s]+\.[^@\s]+$");
 
         private readonly IUnitOfWork _unit;
@@ -20,7 +19,6 @@ namespace Service.Services
             _unit = unit;
         }
 
-        // ── REGISTER ──
         public void Register(string fullName, string email, string password, string confirmPassword)
         {
             fullName = ValidateFullName(fullName);
@@ -44,7 +42,6 @@ namespace Service.Services
             _unit.SaveChanges();
         }
 
-        // ── LOGIN ──
         public User Login(string email, string password)
         {
             if (string.IsNullOrWhiteSpace(email))
@@ -60,7 +57,6 @@ namespace Service.Services
             return user;
         }
 
-        // ── Ad Soyad ──
         private static string ValidateFullName(string fullName)
         {
             if (string.IsNullOrWhiteSpace(fullName))
@@ -83,7 +79,6 @@ namespace Service.Services
             return result;
         }
 
-        // ── E-poçt ──
         private static string ValidateEmail(string email)
         {
             if (string.IsNullOrWhiteSpace(email))
@@ -99,7 +94,6 @@ namespace Service.Services
             return email;
         }
 
-        // ── Şifrə ──
         private static void ValidatePassword(string password)
         {
             if (string.IsNullOrWhiteSpace(password))

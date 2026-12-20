@@ -9,7 +9,7 @@ namespace Domain.Models
 
         public string CustomerName { get; set; } = string.Empty;
         public int SeatCount { get; set; }
-        public decimal TotalPrice { get; set; }      // müştərinin ödədiyi məbləğ: alındığı andakı qiymətlə
+        public decimal TotalPrice { get; set; }
         public BookingStatus Status { get; set; } = BookingStatus.Active;
         public DateTime CreatedAt { get; set; } = DateTime.Now;
     }

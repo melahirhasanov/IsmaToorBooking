@@ -101,7 +101,7 @@ void TourMenu()
             case "8": tourController.Filter(); break;
             case "9": tourController.GetMostBooked(); break;
 
-            case "0": return;             // əsas menyuya qayıdır
+            case "0": return;
             default: ConsoleColorHelper.Red(ResponseMessage.InvalidOption); break;
         }
     }

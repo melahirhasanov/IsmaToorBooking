@@ -38,7 +38,6 @@ namespace Repository.Repositories
             }
             catch (DbUpdateException)
             {
-                // Uğursuz dəyişiklik yaddaşda qalmasın, yoxsa sonrakı əməliyyatlar da alınmaz
                 _context.ChangeTracker.Clear();
                 throw new InvalidOperationException("Məlumat bazada yadda saxlanmadı. Daxil etdiyiniz məlumatları yoxlayın.");
             }

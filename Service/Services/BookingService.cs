@@ -31,7 +31,7 @@ namespace Service.Services
 
             booking.Status = BookingStatus.Active;
             booking.CreatedAt = DateTime.Now;
-            booking.TotalPrice = booking.SeatCount * tour.Price;      // bugünkü qiymətlə
+            booking.TotalPrice = booking.SeatCount * tour.Price;
 
             _unit.BookingRepository.Create(booking);
             _unit.SaveChanges();
@@ -83,7 +83,6 @@ namespace Service.Services
             _unit.SaveChanges();
         }
 
-        // Köhnə yerlər alındığı qiymətlə qalır, yalnız yeni əlavə olunan yerlər bugünkü qiymətlə hesablanır
         private static decimal CalculateNewTotal(Booking existing, int newSeatCount, decimal currentPrice)
         {
             int addedSeats = newSeatCount - existing.SeatCount;
@@ -93,11 +92,11 @@ namespace Service.Services
 
             if (addedSeats < 0)
             {
-                decimal pricePerSeat = existing.TotalPrice / existing.SeatCount;      // orta qiymət
+                decimal pricePerSeat = existing.TotalPrice / existing.SeatCount;
                 return Math.Round(pricePerSeat * newSeatCount, 2);
             }
 
-            return existing.TotalPrice;      // say dəyişməyib
+            return existing.TotalPrice;
         }
 
         private static bool HasStarted(Tour tour) => tour.StartDate.Date < DateTime.Today;
@@ -124,11 +123,11 @@ namespace Service.Services
         {
             var booking = GetById(bookingId);
             if (booking.Status == BookingStatus.Cancelled)
-                return false;                            // artıq ləğv edilib, heç nə dəyişmə
+                return false;
 
             booking.Status = BookingStatus.Cancelled;
             _unit.SaveChanges();
-            return true;                                 // indi ləğv etdik
+            return true;
         }
         public List<Booking> GetBookingsByTour(int tourId) { 
         GetTour(tourId);

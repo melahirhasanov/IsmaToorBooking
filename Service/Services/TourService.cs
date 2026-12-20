@@ -79,7 +79,6 @@ namespace Service.Services
             if (_unit.BookingRepository.AnyActiveByTour(id))
                 throw new TourHasBookingsException("Bu turun aktiv rezervasiyaları var, silmək olmaz");
 
-            // Yalnız ləğv edilmiş rezervasiyalar qalıb: əvvəl onlar, sonra tur silinir
             foreach (var booking in _unit.BookingRepository.GetByTour(id))
                 _unit.BookingRepository.Delete(booking);
 

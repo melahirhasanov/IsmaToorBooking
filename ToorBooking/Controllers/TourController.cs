@@ -19,14 +19,12 @@ namespace ToorBooking.Controllers
 
         public void Create() => Execute(() =>
         {
-            // 1. Soruş
             string name = ConsoleInput.ReadText("Turun adını daxil edin:");
             string destination = ConsoleInput.ReadText("İstiqaməti daxil edin:");
             DateTime startDate = ConsoleInput.ReadDate("Başlama tarixini daxil edin (gün.ay.il):");
             decimal price = ConsoleInput.ReadPrice("Qiyməti daxil edin:");
             int capacity = ConsoleInput.ReadInt("Tutumu daxil edin:");
 
-            // 2. Servisi çağır
             _tourService.Create(new Tour
             {
                 Name = name,
@@ -36,7 +34,6 @@ namespace ToorBooking.Controllers
                 Capacity = capacity
             });
 
-            // 3. Nəticəni göstər
             ConsoleColorHelper.Green(ResponseMessage.TourCreated);
         });
         public void GetAll() => Execute(() =>
@@ -81,9 +78,9 @@ namespace ToorBooking.Controllers
     public void Delete() => Execute(() =>
     {
         int id = ConsoleInput.ReadInt("Silinəcək turun Id-sini daxil edin:");
-        Show(_tourService.GetById(id));                          // nəyi sildiyini görsün
+        Show(_tourService.GetById(id));
 
-        if (!ConsoleInput.Confirm(ResponseMessage.ConfirmDelete))  // x dedi
+        if (!ConsoleInput.Confirm(ResponseMessage.ConfirmDelete))
         {
             ConsoleColorHelper.Yellow(ResponseMessage.DeleteCancelled);
             return;
@@ -112,7 +109,6 @@ namespace ToorBooking.Controllers
         });
         public void Filter() => Execute(() =>
         {
-            // 1. Soruş
             ConsoleColorHelper.Yellow("Meyar istəmirsinizsə, boş buraxıb Enter basın.");
             string? destination = ConsoleInput.ReadOptionalText("İstiqamət:");
             decimal? minPrice = ConsoleInput.ReadOptionalPrice("Minimum qiymət:");
@@ -132,13 +128,10 @@ namespace ToorBooking.Controllers
         });
         public void GetMostBooked() => Execute(() =>
         {
-            // 1. Soruş
             int topCount = ConsoleInput.ReadInt("Neçə tur göstərilsin?");
 
-            // 2. Servisi çağır
             var tours = _tourService.GetMostBookedTours(topCount);
 
-            // 3. Göstər
             if (tours.Count == 0)
             {
                 ConsoleColorHelper.Yellow("Aktiv rezervasiyası olan tur yoxdur.");
@@ -170,7 +163,7 @@ namespace ToorBooking.Controllers
             }
             catch (Exception ex)
             {
-                ConsoleColorHelper.Red(ex.Message);      // servis xəta atdı}
+                ConsoleColorHelper.Red(ex.Message);
 
             }
         }
