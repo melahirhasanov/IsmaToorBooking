@@ -1,4 +1,5 @@
-﻿using Repository.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using Repository.Data;
 using Repository.Repositories.IRepositories;
 using System;
 using System.Collections.Generic;
@@ -31,7 +32,16 @@ namespace Repository.Repositories
 
         public void SaveChanges()
         {
-            _context.SaveChanges();
+            try
+            {
+                _context.SaveChanges();
+            }
+            catch (DbUpdateException)
+            {
+                // Uğursuz dəyişiklik yaddaşda qalmasın, yoxsa sonrakı əməliyyatlar da alınmaz
+                _context.ChangeTracker.Clear();
+                throw new InvalidOperationException("Məlumat bazada yadda saxlanmadı. Daxil etdiyiniz məlumatları yoxlayın.");
+            }
         }
     }
 }

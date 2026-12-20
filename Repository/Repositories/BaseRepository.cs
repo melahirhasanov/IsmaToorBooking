@@ -1,6 +1,5 @@
 ﻿using Domain.Models;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Identity.Client;
 using Repository.Data;
 using Repository.Repositories.IRepositories;
 using System;

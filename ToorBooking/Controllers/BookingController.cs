@@ -4,7 +4,6 @@ using Service.Helpers.Constants;
 using Service.Helpers.Exceptions;
 using Service.Services;
 using Service.Services.IServices;
-using System.Net.NetworkInformation;
 using ToorBooking.Helpers;
 using Domain.Enums;
 
@@ -53,13 +52,12 @@ namespace ToorBooking.Controllers
             Show(booking);
             ConsoleColorHelper.Yellow(ResponseMessage.KeepOldValueHint);
 
-            int tourId = ConsoleInput.ReadInt($"Yeni turun Id-si ({booking.TourId}):", defaultValue: booking.TourId);
             string customerName = ConsoleInput.ReadText($"Yeni ad ({booking.CustomerName}):", booking.CustomerName);
             int seatCount = ConsoleInput.ReadInt($"Yeni yer sayı ({booking.SeatCount}):", defaultValue: booking.SeatCount);
 
             _bookingService.Update(id, new Booking
             {
-                TourId = tourId,
+                TourId = booking.TourId,        // tur dəyişmir, yalnız ad və yer sayı
                 CustomerName = customerName,
                 SeatCount = seatCount
             });
@@ -130,7 +128,7 @@ namespace ToorBooking.Controllers
         private static void Show(Booking booking)
         {
             ConsoleColorHelper.Green(
-                $"{booking.Id}. {booking.CustomerName} | Tur: {booking.Tour.Name} | Yer: {booking.SeatCount} | {booking.Status} | {booking.CreatedAt:dd.MM.yyyy HH:mm}");
+                $"{booking.Id}. {booking.CustomerName} | Tur: {booking.Tour.Name} | Yer: {booking.SeatCount} | Məbləğ: {booking.TotalPrice:0.00} AZN | {booking.Status} | {booking.CreatedAt:dd.MM.yyyy HH:mm}");
         }
 
         private static void Execute(Action action)

@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Service.Helpers.Constants;
 using Service.Helpers.Exceptions;
 using Domain.Enums;
+using System.Text;
 namespace ToorBooking.Helpers
 {
     internal static class ConsoleInput
@@ -67,7 +68,54 @@ namespace ToorBooking.Helpers
 
         public static DateTime ReadDate(string prompt, DateTime? defaultValue = null) =>
             Ask(prompt, defaultValue?.ToString(DateFormat, CultureInfo.InvariantCulture), ParseDate);
+        public static string ReadRawText(string prompt) =>
+    Ask(prompt, null, input => input);
+        public static string ReadPassword(string prompt)
+        {
+            ConsoleColorHelper.Blue($"{prompt} {ResponseMessage.CancelHint}");
 
+            string input;
+            if (Console.IsInputRedirected)
+            {
+                input = ReadLineOrExit();
+            }
+            else
+            {
+                var password = new StringBuilder();
+                while (true)
+                {
+                    ConsoleKeyInfo key = Console.ReadKey(intercept: true);
+
+                    if (key.Key == ConsoleKey.Enter)
+                    {
+                        Console.WriteLine();
+                        break;
+                    }
+
+                    if (key.Key == ConsoleKey.Backspace)
+                    {
+                        if (password.Length > 0)
+                        {
+                            password.Length--;
+                            Console.Write("\b \b");
+                        }
+                        continue;
+                    }
+
+                    if (!char.IsControl(key.KeyChar))
+                    {
+                        password.Append(key.KeyChar);
+                        Console.Write('*');
+                    }
+                }
+                input = password.ToString();
+            }
+
+            if (input.Equals(CancelCommand, StringComparison.OrdinalIgnoreCase))
+                throw new InputCancelledException(ResponseMessage.OperationCancelled);
+
+            return input;
+        }
         public static bool Confirm(string question)
         {
             for (int attempt = 1; attempt <= MaxAttempts; attempt++)

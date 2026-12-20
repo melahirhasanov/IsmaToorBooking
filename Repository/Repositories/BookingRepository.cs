@@ -16,9 +16,9 @@ namespace Repository.Repositories
 
         }
 
-        public bool AnyByTour(int tourId) { 
-        
-            return _dbSet.Any(b=>b.TourId== tourId);
+        public bool AnyActiveByTour(int tourId)
+        {
+            return _dbSet.Any(b => b.TourId == tourId && b.Status == BookingStatus.Active);
         }
 
         public int GetActiveSeatCount(int tourId, int? excludeBookingId = null)
@@ -49,8 +49,8 @@ namespace Repository.Repositories
             }
 
             query = ascending
-                ? query.OrderBy(b => b.SeatCount)
-                : query.OrderByDescending(b => b.SeatCount);
+                ? query.OrderBy(b => b.SeatCount).ThenBy(b => b.Id)
+                : query.OrderByDescending(b => b.SeatCount).ThenBy(b => b.Id);
             return query.ToList();
         }
         

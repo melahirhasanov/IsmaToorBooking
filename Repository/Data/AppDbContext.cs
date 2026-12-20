@@ -25,6 +25,7 @@ namespace Repository.Data
             modelBuilder.Entity<Booking>(e => {
                 e.Property(b => b.CustomerName).IsRequired().HasMaxLength(100);
                 e.Property(b => b.SeatCount).IsRequired();
+                e.Property(b => b.TotalPrice).HasPrecision(18, 2);
                 e.Property(b => b.Status).IsRequired();
                 e.Property(b => b.CreatedAt).IsRequired();
             });

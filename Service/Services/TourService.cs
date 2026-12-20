@@ -1,14 +1,17 @@
 ﻿using Domain.Models;
 using Repository.Repositories.IRepositories;
+using Service.Helpers;
 using Service.Helpers.Exceptions;
 using Service.Services.IServices;
 using System.Collections.Generic;
-using System.Reflection.Metadata.Ecma335;
 using Domain.Dtos;
 namespace Service.Services
 {
     public class TourService : ITourService
     {
+        private const decimal MaxPrice = 1_000_000m;
+        private const int MaxCapacity = 500;
+
         private readonly IUnitOfWork _unit;
 
         public TourService(IUnitOfWork unit)
@@ -18,9 +21,14 @@ namespace Service.Services
 
         public void Create(Tour tour)
         {
+            tour.Name = TextHelper.Normalize(tour.Name);
+            tour.Destination = TextHelper.Normalize(tour.Destination);
             Validate(tour);
-            tour.Name = tour.Name.Trim();
-            tour.Destination = tour.Destination.Trim();
+
+            if (tour.StartDate.Date < DateTime.Today)
+                throw new ValidationException("Turun başlama tarixi keçmişdə ola bilməz");
+
+            EnsureNotDuplicate(tour);
 
             _unit.TourRepository.Create(tour);
             _unit.SaveChanges();
@@ -43,14 +51,21 @@ namespace Service.Services
         public void Update(int id, Tour tour)
         {
             var existing = GetById(id);
+            tour.Name = TextHelper.Normalize(tour.Name);
+            tour.Destination = TextHelper.Normalize(tour.Destination);
             Validate(tour);
+
+            if (tour.StartDate.Date != existing.StartDate.Date && tour.StartDate.Date < DateTime.Today)
+                throw new ValidationException("Turun tarixini keçmişə dəyişmək olmaz");
 
             int booked = _unit.BookingRepository.GetActiveSeatCount(id);
             if (tour.Capacity < booked)
                 throw new ValidationException($"Tutum {booked}-dən az ola bilməz, artıq {booked} yer tutulub");
 
-            existing.Name = tour.Name.Trim();
-            existing.Destination = tour.Destination.Trim();
+            EnsureNotDuplicate(tour, id);
+
+            existing.Name = tour.Name;
+            existing.Destination = tour.Destination;
             existing.StartDate = tour.StartDate;
             existing.Price = tour.Price;
             existing.Capacity = tour.Capacity;
@@ -61,8 +76,12 @@ namespace Service.Services
         public void Delete(int id)
         {
             var tour = GetById(id);
-            if (_unit.BookingRepository.AnyByTour(id))
-                throw new TourHasBookingsException("Bu turun rezervasiyaları var, silmək olmaz");
+            if (_unit.BookingRepository.AnyActiveByTour(id))
+                throw new TourHasBookingsException("Bu turun aktiv rezervasiyaları var, silmək olmaz");
+
+            // Yalnız ləğv edilmiş rezervasiyalar qalıb: əvvəl onlar, sonra tur silinir
+            foreach (var booking in _unit.BookingRepository.GetByTour(id))
+                _unit.BookingRepository.Delete(booking);
 
             _unit.TourRepository.Delete(tour);
             _unit.SaveChanges();
@@ -98,6 +117,12 @@ public List<Tour> FilterTours(string? destination, decimal? minPrice, decimal? m
 
             return _unit.TourRepository.GetMostBooked(topCount);
         }
+        private void EnsureNotDuplicate(Tour tour, int? excludeId = null)
+        {
+            if (_unit.TourRepository.Exists(tour.Name, tour.Destination, tour.StartDate, excludeId))
+                throw new ValidationException("Bu adda, istiqamətdə və tarixdə tur artıq mövcuddur");
+        }
+
         private static void Validate(Tour tour)
         {
             if (string.IsNullOrWhiteSpace(tour.Name))
@@ -106,8 +131,12 @@ public List<Tour> FilterTours(string? destination, decimal? minPrice, decimal? m
                 throw new ValidationException("İstiqamət boş ola bilməz");
             if (tour.Price <= 0)
                 throw new ValidationException("Qiymət müsbət olmalıdır");
+            if (tour.Price > MaxPrice)
+                throw new ValidationException($"Qiymət {MaxPrice:0.00} AZN-dən çox ola bilməz");
             if (tour.Capacity <= 0)
                 throw new ValidationException("Tutum müsbət olmalıdır");
+            if (tour.Capacity > MaxCapacity)
+                throw new ValidationException($"Tutum {MaxCapacity}-dən çox ola bilməz");
             if (tour.Name.Trim().Length > 150)
                 throw new ValidationException("Turun adı 150 simvoldan uzun ola bilməz");
             if (tour.Destination.Trim().Length > 100)

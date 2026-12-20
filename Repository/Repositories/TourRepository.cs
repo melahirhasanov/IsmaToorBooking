@@ -42,19 +42,27 @@ namespace Repository.Repositories
             if (startTo is not null)
                 query = query.Where(t => t.StartDate <= startTo);
             query=ascending 
-        ? query.OrderBy(t => t.Price)
-        : query.OrderByDescending(t => t.Price);
+        ? query.OrderBy(t => t.Price).ThenBy(t => t.Id)
+        : query.OrderByDescending(t => t.Price).ThenBy(t => t.Id);
 
             return query.ToList();
 
         }
+        public bool Exists(string name, string destination, DateTime startDate, int? excludeId = null)
+        {
+            return _dbSet.Any(t => t.Name == name
+                                && t.Destination == destination
+                                && t.StartDate == startDate
+                                && t.Id != excludeId);
+        }
+
         public List<TourBookedSeats> GetMostBooked(int topCount)
         {
             return _dbSet.Select(t=>new TourBookedSeats
             {
                 TourName=t.Name,
                 BookedSeats=t.Bookings.Where(b=>b.Status==BookingStatus.Active).Sum(b=>b.SeatCount)
-            }).Where(x=>x.BookedSeats>0).OrderByDescending(x => x.BookedSeats)
+            }).Where(x=>x.BookedSeats>0).OrderByDescending(x => x.BookedSeats).ThenBy(x => x.TourName)
         .Take(topCount)
         .ToList();
         }

@@ -1,4 +1,5 @@
-﻿using Repository.Data;
+﻿using Domain.Models;
+using Repository.Data;
 using Repository.Repositories;
 using Repository.Repositories.IRepositories;
 using Service.Helpers.Constants;
@@ -11,21 +12,63 @@ Console.InputEncoding = Encoding.UTF8;
 using IUnitOfWork unit = new UnitOfWork(new AppDbContext());
 var tourController = new TourController(unit);
 var bookingController = new BookingController(unit);
+var authController = new AuthController(unit);
 
 while (true)
 {
-    ConsoleColorHelper.Yellow("\n========== ƏSAS MENYU ==========");
-    Console.WriteLine("1 - Turlar");
-    Console.WriteLine("2 - Rezervasiyalar");
-    Console.WriteLine("0 - Çıxış");
-    ConsoleColorHelper.Magenta("Seçim edin:");
+    User? currentUser = LoginMenu();
+    if (currentUser is null)
+        return;
 
-    switch (ConsoleInput.ReadLineOrExit())
+    if (!MainMenu(currentUser))
+        return;
+}
+
+User? LoginMenu()
+{
+    while (true)
     {
-        case "1": TourMenu(); break;
-        case "2": BookingMenu(); break;
-        case "0": return;                 // proqram bitir
-        default: ConsoleColorHelper.Red(ResponseMessage.InvalidOption); break;
+        ConsoleColorHelper.Yellow("\n========== XOŞ GƏLMİSİNİZ ==========");
+        Console.WriteLine("1 - Qeydiyyat");
+        Console.WriteLine("2 - Daxil ol");
+        Console.WriteLine("0 - Çıxış");
+        ConsoleColorHelper.Magenta("Seçim edin:");
+
+        switch (ConsoleInput.ReadLineOrExit())
+        {
+            case "1": authController.Register(); break;
+            case "2":
+                User? user = authController.Login();
+                if (user is not null)
+                    return user;
+                break;
+            case "0": return null;
+            default: ConsoleColorHelper.Red(ResponseMessage.InvalidOption); break;
+        }
+    }
+}
+
+bool MainMenu(User user)
+{
+    while (true)
+    {
+        ConsoleColorHelper.Yellow($"\n========== ƏSAS MENYU ({user.FullName}) ==========");
+        Console.WriteLine("1 - Turlar");
+        Console.WriteLine("2 - Rezervasiyalar");
+        Console.WriteLine("3 - Hesabdan çıx");
+        Console.WriteLine("0 - Çıxış");
+        ConsoleColorHelper.Magenta("Seçim edin:");
+
+        switch (ConsoleInput.ReadLineOrExit())
+        {
+            case "1": TourMenu(); break;
+            case "2": BookingMenu(); break;
+            case "3":
+                ConsoleColorHelper.Green("Hesabdan çıxdınız.");
+                return true;
+            case "0": return false;
+            default: ConsoleColorHelper.Red(ResponseMessage.InvalidOption); break;
+        }
     }
 }
 
@@ -53,10 +96,8 @@ void TourMenu()
             case "3": tourController.GetById(); break;
             case "4": tourController.Update(); break;
             case "5": tourController.Delete(); break;
-            case "6":
-                tourController.GetAviableSeatCount(); break;
-            case "7":
-                tourController.Search(); break;
+            case "6": tourController.GetAvailableSeats(); break;
+            case "7": tourController.Search(); break;
             case "8": tourController.Filter(); break;
             case "9": tourController.GetMostBooked(); break;
 

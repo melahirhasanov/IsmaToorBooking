@@ -1,6 +1,7 @@
 ﻿using Domain.Enums;
 using Domain.Models;
 using Repository.Repositories.IRepositories;
+using Service.Helpers;
 using Service.Helpers.Exceptions;
 using Service.Services.IServices;
 using System;
@@ -19,13 +20,18 @@ namespace Service.Services
 
         public void Create(Booking booking)
         {
+            booking.CustomerName = TextHelper.Normalize(booking.CustomerName);
             Validate(booking);
             var tour = GetTour(booking.TourId);
+
+            if (HasStarted(tour))
+                throw new ValidationException("Tur artıq başlayıb, rezervasiya etmək olmaz");
+
             CheckCapacity(tour, booking.SeatCount);
 
-            booking.CustomerName = booking.CustomerName.Trim();
             booking.Status = BookingStatus.Active;
             booking.CreatedAt = DateTime.Now;
+            booking.TotalPrice = booking.SeatCount * tour.Price;      // bugünkü qiymətlə
 
             _unit.BookingRepository.Create(booking);
             _unit.SaveChanges();
@@ -48,14 +54,23 @@ namespace Service.Services
         public void Update(int id, Booking booking)
         {
             var existing = GetById(id);
+            if (existing.Status == BookingStatus.Cancelled)
+                throw new ValidationException("Ləğv edilmiş rezervasiyanı yeniləmək olmaz");
+
+            if (booking.TourId != existing.TourId)
+                throw new ValidationException("Rezervasiyanın turunu dəyişmək olmaz. Başqa tur üçün yeni rezervasiya yaradın");
+
+            booking.CustomerName = TextHelper.Normalize(booking.CustomerName);
             Validate(booking);
-            var tour = GetTour(booking.TourId);
+            var tour = GetTour(existing.TourId);
 
-            if (existing.Status == BookingStatus.Active)
-                CheckCapacity(tour, booking.SeatCount, existing.Id);
+            if (booking.SeatCount > existing.SeatCount && HasStarted(tour))
+                throw new ValidationException("Tur artıq başlayıb, yer sayını artırmaq olmaz");
 
-            existing.TourId = booking.TourId;
-            existing.CustomerName = booking.CustomerName.Trim();
+            CheckCapacity(tour, booking.SeatCount, existing.Id);
+
+            existing.TotalPrice = CalculateNewTotal(existing, booking.SeatCount, tour.Price);
+            existing.CustomerName = booking.CustomerName;
             existing.SeatCount = booking.SeatCount;
 
             _unit.SaveChanges();
@@ -67,6 +82,25 @@ namespace Service.Services
             _unit.BookingRepository.Delete(booking);
             _unit.SaveChanges();
         }
+
+        // Köhnə yerlər alındığı qiymətlə qalır, yalnız yeni əlavə olunan yerlər bugünkü qiymətlə hesablanır
+        private static decimal CalculateNewTotal(Booking existing, int newSeatCount, decimal currentPrice)
+        {
+            int addedSeats = newSeatCount - existing.SeatCount;
+
+            if (addedSeats > 0)
+                return existing.TotalPrice + addedSeats * currentPrice;
+
+            if (addedSeats < 0)
+            {
+                decimal pricePerSeat = existing.TotalPrice / existing.SeatCount;      // orta qiymət
+                return Math.Round(pricePerSeat * newSeatCount, 2);
+            }
+
+            return existing.TotalPrice;      // say dəyişməyib
+        }
+
+        private static bool HasStarted(Tour tour) => tour.StartDate.Date < DateTime.Today;
 
         private Tour GetTour(int tourId)
         {
@@ -121,8 +155,10 @@ namespace Service.Services
 
             if (booking.SeatCount <= 0)
                 throw new ValidationException("Yer sayı müsbət tam ədəd olmalıdır");
-            if (booking.CustomerName.Trim().Length > 100)
+            if (booking.CustomerName.Length > 100)
                 throw new ValidationException("Müştərinin adı 100 simvoldan uzun ola bilməz");
+            if (!TextHelper.IsValidName(booking.CustomerName))
+                throw new ValidationException("Müştərinin adında yalnız hərflər, boşluq, \"-\" və \"'\" ola bilər");
         }
     }
 }

@@ -34,5 +34,6 @@
         public const string BookingAlreadyCancelled = "Bu rezervasiya artıq ləğv edilib.";
         public const string BookingNotFound = "Uyğun rezervasiya tapılmadı.";
         public const string TourNotFound = "Uyğun tur tapılmadı.";
+        public const string InvalidCredentials = "E-poçt və ya şifrə yanlışdır";
     }
 }
